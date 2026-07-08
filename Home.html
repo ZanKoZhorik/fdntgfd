@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A–Z Educators Management & KPI System</title>
+    
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="shortcut icon" type="image/png" href="favicon.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLE TOKENS & VISUAL BASE
+           ========================================================================== */
+        :root {
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            
+            --bg-app: #f4f6fa;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #ffffff;
+            --bg-accent-dim: #f0f4ff;
+            --border-main: #e2e8f0;
+            --border-hover: #cbd5e1;
+            
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --brand-primary: #1e40af;
+            --brand-primary-hover: #1d4ed8;
+            --brand-secondary: #eab308;
+            --brand-glow: rgba(30, 64, 175, 0.15);
+            
+            --color-success: #10b981;
+            --color-success-bg: #ecfdf5;
+            --color-warning: #f59e0b;
+            --color-warning-bg: #fffbeb;
+            --color-danger: #ef4444;
+            --color-danger-bg: #fef2f2;
+            --color-info: #3b82f6;
+            --color-info-bg: #eff6ff;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-circle: 50%;
+            
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 6px -1px rgba(15,23,42,0.05), 0 2px 4px -2px rgba(15,23,42,0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(15,23,42,0.08), 0 8px 10px -6px rgba(15,23,42,0.08);
+            
+            --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 260px;
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #090d16;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1f2937;
+            --bg-accent-dim: rgba(59, 130, 246, 0.08);
+            --border-main: #1f2937;
+            --border-hover: #374151;
+            
+            --text-main: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            
+            --brand-primary: #3b82f6;
+            --brand-primary-hover: #60a5fa;
+            --brand-glow: rgba(59, 130, 246, 0.25);
+            
+            --color-success-bg: rgba(16, 185, 129, 0.1);
+            --color-warning-bg: rgba(245, 158, 11, 0.1);
+            --color-danger-bg: rgba(239, 68, 68, 0.1);
+            --color-info-bg: rgba(59, 130, 246, 0.1);
+            
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-lg: 0 24px 32px rgba(0,0,0,0.5);
+        }
+
+        /* ==========================================================================
+           2. GLOBAL BASE & RESET
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        input, select, textarea, button {
+            font-family: inherit;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-main);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           3. APPLICATION WORKSPACE LAYOUT
+           ========================================================================== */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        .brand-logo-frame {
+            background: linear-gradient(135deg, var(--brand-primary), #1d4ed8);
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-meta h1 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .brand-meta span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .nav-container {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-accent-dim);
+            color: var(--brand-primary);
+        }
+
+        .nav-link.active {
+            background-color: var(--brand-primary);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .sidebar-footer-controls {
+            border-top: 1px solid var(--border-main);
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .setting-row-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .switch-control-track {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch-control-track input {
+            opacity: 0; width: 0; height: 0;
+        }
+
+        .switch-slider {
+            position: absolute; cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border-main);
+            transition: 0.2s;
+            border-radius: 20px;
+        }
+
+        .switch-slider:before {
+            position: absolute; content: "";
+            height: 14px; width: 14px;
+            left: 3px; bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .switch-slider {
+            background-color: var(--brand-primary);
+        }
+
+        input:checked + .switch-slider:before {
+            transform: translateX(20px);
+        }
+
+        .live-save-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-pulse-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--color-success);
+            border-radius: 50%;
+        }
+
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            height: 70px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            flex-shrink: 0;
+        }
+
+        .header-greeting-title h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .header-meta-badge {
+            background: var(--bg-accent-dim);
+            color: var(--brand-primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .view-scroll-viewport {
+            padding: 32px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .app-view-panel {
+            display: none;
+        }
+
+        .app-view-panel.active-view {
+            display: block;
+        }
+
+        /* ==========================================================================
+           4. METRICS & CARDS
+           ========================================================================== */
+        .metrics-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card-simple {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .metric-meta-details p {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .metric-meta-details h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .metric-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-blue { background: #eff6ff; color: #2563eb; }
+        .color-emerald { background: #ecfdf5; color: #059669; }
+        .color-amber { background: #fffbeb; color: #d97706; }
+
+        .card-panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-panel-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-panel-header h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-panel-body {
+            padding: 24px;
+        }
+
+        /* ==========================================================================
+           5. KPI CARDS & TEACHER MANAGEMENT
+           ========================================================================== */
+        .teacher-grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .teacher-kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: var(--transition-smooth);
+        }
+
+        .teacher-kpi-card:hover {
+            border-color: var(--brand-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-teacher-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-main);
+            padding-bottom: 12px;
+        }
+
+        .teacher-avatar {
+            width: 44px;
+            height: 44px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .teacher-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .table-teacher-img {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid var(--border-main);
+        }
+
+        .table-teacher-initial-box {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-radius: var(--radius-sm);
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .teacher-meta-text h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .teacher-meta-text span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .kpi-scores-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: var(--bg-app);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        .kpi-score-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .kpi-score-row strong {
+            color: var(--text-main);
+        }
+
+        .final-score-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background-color: var(--bg-accent-dim);
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .final-score-value {
+            color: var(--brand-primary);
+            font-size: 1.1rem;
+        }
+
+        .leave-record-box {
+            border-top: 1px dashed var(--border-main);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .leave-record-box h5 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .leave-record-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .card-action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            border-top: 1px solid var(--border-main);
+            padding-top: 12px;
+        }
+
+        /* ==========================================================================
+           6. FORM DESIGN & INPUTS + PICTURE UPLOADER LAYOUT
+           ========================================================================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-main);
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .form-control:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px var(--brand-glow);
+        }
+
+        /* Picture Upload Control Styles */
+        .picture-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-app);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-main);
+            margin-bottom: 16px;
+        }
+
+        .picture-preview-box {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-sm);
+            background: var(--border-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid var(--border-hover);
+            flex-shrink: 0;
+        }
+
+        .picture-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .picture-upload-meta h5 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .picture-upload-meta p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-primary { background-color: var(--brand-primary); color: #ffffff; }
+        .btn-primary:hover { background-color: var(--brand-primary-hover); }
+        .btn-secondary { background-color: var(--bg-app); border-color: var(--border-main); color: var(--text-secondary); }
+        .btn-secondary:hover { background-color: var(--border-main); color: var(--text-main); }
+        .btn-danger { background-color: var(--color-danger); color: #ffffff; }
+        .btn-danger:hover { background-color: #dc2626; }
+
+        /* ==========================================================================
+           7. TABLES & MODALS
+           ========================================================================== */
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            background-color: var(--bg-app);
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        .data-table tr:hover td {
+            background-color: var(--bg-accent-dim);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(9, 13, 22, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.2s ease;
+            padding: 16px;
+        }
+
+        .modal-overlay.modal-active {
+            opacity: 1; pointer-events: auto;
+        }
+
+        .modal-container {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 9999;
+        }
+
+        .toast-message {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-main);
+            border-left: 4px solid var(--brand-primary);
+            box-shadow: var(--shadow-md);
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid var(--border-main);
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand-header">
+            <div class="brand-logo-frame">A-Z</div>
+            <div class="brand-meta">
+                <h1>Educators Dashboard</h1>
+                <span>Management System</span>
+            </div>
+        </div>
+
+        <div class="nav-container">
+            <div class="nav-link active" onclick="switchView('dashboard', this)">
+                <i data-lucide="layout-dashboard"></i> Overview Dashboard
+            </div>
+            <div class="nav-link" onclick="switchView('teachers', this)">
+                <i data-lucide="users"></i> Teacher Records & KPIs
+            </div>
+            <div class="nav-link" onclick="switchView('kpi-manager', this)">
+                <i data-lucide="award"></i> Evaluate Monthly KPIs
+            </div>
+            <div class="nav-link" onclick="switchView('attendance-manager', this)">
+                <i data-lucide="calendar"></i> Track Leave Records
+            </div>
+        </div>
+
+        <div class="sidebar-footer-controls">
+            <div class="setting-row-toggle">
+                <span>Dark Theme</span>
+                <label class="switch-control-track">
+                    <input type="checkbox" id="theme-toggle-checkbox" onchange="toggleThemeMode(this)">
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+            <div class="live-save-status">
+                <span class="live-pulse-dot"></span>
+                <span>System Live Autosave Active</span>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div class="header-greeting-title">
+                <h2 id="view-header-title">Overview Dashboard</h2>
+            </div>
+            <div class="header-meta-badge">Management Portal</div>
+        </header>
+
+        <div class="view-scroll-viewport">
+            
+            <div id="view-dashboard" class="app-view-panel active-view">
+                <div class="metrics-summary-grid">
+                    <div class="metric-card-simple">
+                        <div class="metric-meta-details">
+                            <p>Total Registered Teachers</p>
+                            <h3 id="metric-total-teachers">0</h3>
+                        </div>
+                        <div class="metric-icon-wrapper color-blue"><i data-lucide="users"></i></div>
+                    </div>
+                    <div class="metric-card-simple">
+                        <div class="metric-meta-details">
+                            <p>Average System KPI Score</p>
+                            <h3 id="metric-avg-kpi">0.0 / 100</h3>
+                        </div>
+                        <div class="metric-icon-wrapper color-emerald"><i data-lucide="star"></i></div>
+                    </div>
+                    <div class="metric-card-simple">
+                        <div class="metric-meta-details">
+                            <p>Total Leave Days This Month</p>
+                            <h3 id="metric-total-leaves">0 Days</h3>
+                        </div>
+                        <div class="metric-icon-wrapper color-amber"><i data-lucide="calendar"></i></div>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <div class="card-panel-header">
+                        <h3><i data-lucide="trending-up"></i> Teacher Performance & Leave Standings</h3>
+                    </div>
+                    <div class="card-panel-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Teacher Profile</th>
+                                        <th>Teacher ID</th>
+                                        <th>Current Month</th>
+                                        <th>Leave Days</th>
+                                        <th>Final KPI Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-summary-table-body">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-teachers" class="app-view-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h3>All Teacher Profiles</h3>
+                    <button class="btn btn-primary" onclick="openTeacherModal('CREATE')">
+                        <i data-lucide="user-plus"></i> Add New Teacher
+                    </button>
+                </div>
+
+                <div class="teacher-grid-view" id="teachers-cards-container">
+                    </div>
+            </div>
+
+            <div id="view-kpi-manager" class="app-view-panel">
+                <div class="card-panel">
+                    <div class="card-panel-header">
+                        <h3><i data-lucide="award"></i> Record Monthly KPI Scores</h3>
+                    </div>
+                    <div class="card-panel-body">
+                        <form id="kpi-evaluation-form" onsubmit="saveTeacherKPI(event)">
+                            <div class="form-grid">
+                                <div class="input-group">
+                                    <label>Select Teacher</label>
+                                    <select id="kpi-form-teacher-id" class="form-control" required onchange="loadExistingKPIData()">
+                                        </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Evaluation Month</label>
+                                    <input type="month" id="kpi-form-month" class="form-control" required onchange="loadExistingKPIData()">
+                                </div>
+                            </div>
+
+                            <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 16px;">
+                                <div class="input-group">
+                                    <label>Attendance (Max 20)</label>
+                                    <input type="number" id="kpi-score-attendance" class="form-control" min="0" max="20" required oninput="calculateFormTotalScore()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Teaching Quality (Max 25)</label>
+                                    <input type="number" id="kpi-score-quality" class="form-control" min="0" max="25" required oninput="calculateFormTotalScore()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Lesson Preparation (Max 15)</label>
+                                    <input type="number" id="kpi-score-prep" class="form-control" min="0" max="15" required oninput="calculateFormTotalScore()">
+                                </div>
+                            </div>
+
+                            <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 16px;">
+                                <div class="input-group">
+                                    <label>Professionalism (Max 20)</label>
+                                    <input type="number" id="kpi-score-professionalism" class="form-control" min="0" max="20" required oninput="calculateFormTotalScore()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Communication (Max 10)</label>
+                                    <input type="number" id="kpi-score-communication" class="form-control" min="0" max="10" required oninput="calculateFormTotalScore()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Student Engagement (Max 10)</label>
+                                    <input type="number" id="kpi-score-engagement" class="form-control" min="0" max="10" required oninput="calculateFormTotalScore()">
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 24px; padding: 16px; background-color: var(--bg-app); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: 600; font-size: 0.9rem;">Calculated Total Final Score:</span>
+                                    <strong id="kpi-form-calculated-total" style="font-size: 1.2rem; color: var(--brand-primary); margin-left: 8px;">0 / 100</strong>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i data-lucide="check-square"></i> Save KPI Scorecard</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-attendance-manager" class="app-view-panel">
+                <div class="card-panel">
+                    <div class="card-panel-header">
+                        <h3><i data-lucide="calendar"></i> Record Monthly Leave Days</h3>
+                    </div>
+                    <div class="card-panel-body">
+                        <form id="attendance-leave-form" onsubmit="saveTeacherLeave(event)">
+                            <div class="form-grid">
+                                <div class="input-group">
+                                    <label>Select Teacher</label>
+                                    <select id="leave-form-teacher-id" class="form-control" required onchange="loadExistingLeaveData()">
+                                        </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Month</label>
+                                    <input type="month" id="leave-form-month" class="form-control" required onchange="loadExistingLeaveData()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Number of Leave Days</label>
+                                    <input type="number" id="leave-form-days" class="form-control" min="0" max="31" required placeholder="e.g. 2">
+                                </div>
+                            </div>
+                            <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+                                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Leave Record</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="teacher-profile-modal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-form-title"><i data-lucide="user-plus"></i> Create Teacher Record</h3>
+                <button class="btn btn-secondary" style="padding: 4px;" onclick="closeTeacherModal()"><i data-lucide="x"></i></button>
+            </div>
+            <form id="teacher-profile-form" onsubmit="handleTeacherFormSubmit(event)">
+                <input type="hidden" id="teacher-form-mode" value="CREATE">
+                <input type="hidden" id="teacher-form-photo-base64" value="">
+                
+                <div class="modal-body">
+                    <div class="picture-upload-wrapper">
+                        <div class="picture-preview-box" id="form-image-preview-container">
+                            <i data-lucide="user" style="color:var(--text-muted); width: 28px; height: 28px;"></i>
+                        </div>
+                        <div class="picture-upload-meta">
+                            <h5>Teacher Profile Picture</h5>
+                            <p>Upload a crisp photo from your laptop (.jpg or .png format)</p>
+                            <button type="button" class="btn btn-secondary" style="padding: 4px 12px; font-size:0.75rem;" onclick="triggerLaptopFileBrowser()">
+                                <i data-lucide="upload-cloud"></i> Select Image File
+                            </button>
+                            <input type="file" id="teacher-laptop-file-input" class="file-input-hidden" accept="image/*" onchange="processSelectedLaptopPicture(this)">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Teacher ID (Unique Code)</label>
+                            <input type="text" id="teacher-form-id" class="form-control" placeholder="e.g. AZ-T-101" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" id="teacher-form-name" class="form-control" placeholder="e.g. Aung Zaw" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="teacher-form-phone" class="form-control" placeholder="e.g. +959..." required>
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="teacher-form-email" class="form-control" placeholder="e.g. teacher@azenglish4u.edu" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Gender</label>
+                            <select id="teacher-form-gender" class="form-control" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Emergency Contact Name & Phone</label>
+                            <input type="text" id="teacher-form-emergency" class="form-control" placeholder="Name - Phone Link" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Current Residential Address</label>
+                        <textarea id="teacher-form-address" class="form-control" rows="2" placeholder="Street, Township, Yangon" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-header" style="justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-main); border-bottom: none;">
+                    <button type="button" class="btn btn-secondary" onclick="closeTeacherModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modal-submit-btn-text">Save Teacher Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // Data Store Initialization
+        let SYSTEM_STATE_STORES = {
+            teachers: [],
+            kpiEvaluations: {}, 
+            leaves: {},          
+            settings: { theme: 'light' }
+        };
+
+        const CURRENT_MONTH_STR = new Date().toISOString().substring(0, 7); // e.g. "2026-07"
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromLocalStorage();
+            syncThemeInterface();
+            lucide.createIcons();
+            
+            document.getElementById('kpi-form-month').value = CURRENT_MONTH_STR;
+            document.getElementById('leave-form-month').value = CURRENT_MONTH_STR;
+            
+            refreshUIViews();
+        });
+
+        function loadStateFromLocalStorage() {
+            try {
+                const localDataStr = localStorage.getItem('AZ_EDUCATORS_MANAGEMENT_DATASTORE_V3');
+                if (localDataStr) {
+                    const parsed = JSON.parse(localDataStr);
+                    if (parsed && typeof parsed === 'object') {
+                        SYSTEM_STATE_STORES.teachers = parsed.teachers || [];
+                        SYSTEM_STATE_STORES.kpiEvaluations = parsed.kpiEvaluations || {};
+                        SYSTEM_STATE_STORES.leaves = parsed.leaves || {};
+                        SYSTEM_STATE_STORES.settings = parsed.settings || { theme: 'light' };
+                    }
+                }
+            } catch (err) {
+                console.error("Local client cache restoration error:", err);
+            }
+        }
+
+        function commitActiveStateToLocalStorage() {
+            try {
+                localStorage.setItem('AZ_EDUCATORS_MANAGEMENT_DATASTORE_V3', JSON.stringify(SYSTEM_STATE_STORES));
+            } catch (err) {
+                console.error("Autosave storage operation error:", err);
+            }
+        }
+
+        function triggerToastNotification(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function switchView(viewId, element) {
+            document.querySelectorAll('.app-view-panel').forEach(panel => panel.classList.remove('active-view'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(`view-${viewId}`).classList.add('active-view');
+            element.classList.add('active');
+
+            const headerTitles = {
+                'dashboard': 'Overview Dashboard',
+                'teachers': 'Teacher Records & KPIs',
+                'kpi-manager': 'Evaluate Monthly KPIs',
+                'attendance-manager': 'Track Leave Records'
+            };
+            document.getElementById('view-header-title').innerText = headerTitles[viewId] || 'Management Portal';
+            
+            refreshUIViews();
+        }
+
+        function toggleThemeMode(checkbox) {
+            const selectedTheme = checkbox.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', selectedTheme);
+            SYSTEM_STATE_STORES.settings.theme = selectedTheme;
+            commitActiveStateToLocalStorage();
+        }
+
+        function syncThemeInterface() {
+            const checkbox = document.getElementById('theme-toggle-checkbox');
+            const currentTheme = SYSTEM_STATE_STORES.settings.theme || 'light';
+            if (checkbox) {
+                checkbox.checked = (currentTheme === 'dark');
+            }
+            document.documentElement.setAttribute('data-theme', currentTheme);
+        }
+
+        /* ==========================================================================
+           PICTURE FILE MANAGEMENT FUNCTIONS
+           ========================================================================== */
+        function triggerLaptopFileBrowser() {
+            document.getElementById('teacher-laptop-file-input').click();
+        }
+
+        function processSelectedLaptopPicture(inputElement) {
+            const file = inputElement.files[0];
+            if (!file) return;
+
+            // Restrict file size to protect LocalStorage workspace limits (~2MB max recommended)
+            if (file.size > 2 * 1024 * 1024) {
+                alert("The selected image file size is too large. Please upload an image under 2MB.");
+                inputElement.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataString = e.target.result;
+                document.getElementById('teacher-form-photo-base64').value = dataString;
+                
+                // Show instant live feedback in preview frame
+                const previewContainer = document.getElementById('form-image-preview-container');
+                previewContainer.innerHTML = `<img src="${dataString}" alt="Preview">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ==========================================================================
+           DATA RENDERING ENGINE
+           ========================================================================== */
+        function refreshUIViews() {
+            populateFormTeacherDropdowns();
+            renderDashboardMetricsAndTable();
+            renderTeacherProfilesGrid();
+        }
+
+        function populateFormTeacherDropdowns() {
+            const kpiSelect = document.getElementById('kpi-form-teacher-id');
+            const leaveSelect = document.getElementById('leave-form-teacher-id');
+            
+            let optionsHtml = SYSTEM_STATE_STORES.teachers.map(t => `<option value="${t.id}">${t.name} (${t.id})</option>`).join('');
+            
+            if (SYSTEM_STATE_STORES.teachers.length === 0) {
+                optionsHtml = '<option value="">(No Teachers Registered)</option>';
+            }
+
+            if (kpiSelect) kpiSelect.innerHTML = optionsHtml;
+            if (leaveSelect) leaveSelect.innerHTML = optionsHtml;
+        }
+
+        function renderDashboardMetricsAndTable() {
+            const totalTeachers = SYSTEM_STATE_STORES.teachers.length;
+            document.getElementById('metric-total-teachers').innerText = totalTeachers;
+
+            let totalLeaves = 0;
+            let sumKPI = 0;
+            let countKPI = 0;
+
+            Object.keys(SYSTEM_STATE_STORES.leaves).forEach(key => {
+                if (key.endsWith(CURRENT_MONTH_STR)) {
+                    totalLeaves += parseInt(SYSTEM_STATE_STORES.leaves[key] || 0);
+                }
+            });
+
+            Object.keys(SYSTEM_STATE_STORES.kpiEvaluations).forEach(key => {
+                if (key.endsWith(CURRENT_MONTH_STR)) {
+                    sumKPI += parseFloat(SYSTEM_STATE_STORES.kpiEvaluations[key].finalScore || 0);
+                    countKPI++;
+                }
+            });
+
+            const avgKPI = countKPI > 0 ? (sumKPI / countKPI).toFixed(1) : "0.0";
+            document.getElementById('metric-avg-kpi').innerText = `${avgKPI} / 100`;
+            document.getElementById('metric-total-leaves').innerText = `${totalLeaves} Days`;
+
+            const tbody = document.getElementById('dashboard-summary-table-body');
+            if (!tbody) return;
+
+            if (totalTeachers === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No teachers added yet. Please navigate to 'Teacher Records' to add data.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = SYSTEM_STATE_STORES.teachers.map(t => {
+                const kpiKey = `${t.id}_${CURRENT_MONTH_STR}`;
+                const leaveKey = `${t.id}_${CURRENT_MONTH_STR}`;
+                
+                const currentKPIObj = SYSTEM_STATE_STORES.kpiEvaluations[kpiKey];
+                const finalScoreVal = currentKPIObj ? `${currentKPIObj.finalScore} / 100` : 'Not Evaluated';
+                const leaveCount = SYSTEM_STATE_STORES.leaves[leaveKey] || 0;
+
+                // Picture logic for standard data row
+                const photoHtml = t.photo ? 
+                    `<img src="${t.photo}" class="table-teacher-img" alt="">` : 
+                    `<div class="table-teacher-initial-box">${t.name.charAt(0)}</div>`;
+
+                return `
+                    <tr>
+                        <td style="font-weight:500; display:flex; align-items:center;">${photoHtml} <span>${t.name}</span></td>
+                        <td style="font-family: monospace; font-weight:600;">${t.id}</td>
+                        <td>${CURRENT_MONTH_STR}</td>
+                        <td>${leaveCount} Days</td>
+                        <td><strong>${finalScoreVal}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTeacherProfilesGrid() {
+            const container = document.getElementById('teachers-cards-container');
+            if (!container) return;
+
+            if (SYSTEM_STATE_STORES.teachers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i data-lucide="user-x"></i>
+                        <h4>No Teacher Profiles Registered</h4>
+                        <p>Click 'Add New Teacher' to set up teacher metrics manually.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = SYSTEM_STATE_STORES.teachers.map(t => {
+                const kpiKey = `${t.id}_${CURRENT_MONTH_STR}`;
+                const leaveKey = `${t.id}_${CURRENT_MONTH_STR}`;
+                
+                const kpi = SYSTEM_STATE_STORES.kpiEvaluations[kpiKey] || {
+                    attendance: 0, quality: 0, prep: 0, professionalism: 0, communication: 0, engagement: 0, finalScore: 0
+                };
+                const leaveDays = SYSTEM_STATE_STORES.leaves[leaveKey] || 0;
+                const evaluatedStatusText = SYSTEM_STATE_STORES.kpiEvaluations[kpiKey] ? `${kpi.finalScore} / 100` : 'Pending Score';
+
+                // Picture logic inside display card 
+                const avatarContent = t.photo ? `<img src="${t.photo}" alt="${t.name}">` : t.name.charAt(0);
+
+                return `
+                    <div class="teacher-kpi-card">
+                        <div class="card-teacher-info">
+                            <div class="teacher-avatar">${avatarContent}</div>
+                            <div class="teacher-meta-text">
+                                <h4>${t.name}</h4>
+                                <span>ID: ${t.id}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-bottom:6px;">
+                                Monthly KPI Evaluation (${CURRENT_MONTH_STR})
+                            </p>
+                            <div class="kpi-scores-list">
+                                <div class="kpi-score-row"><span>Attendance:</span> <strong>${kpi.attendance} / 20</strong></div>
+                                <div class="kpi-score-row"><span>Teaching Quality:</span> <strong>${kpi.quality} / 25</strong></div>
+                                <div class="kpi-score-row"><span>Lesson Preparation:</span> <strong>${kpi.prep} / 15</strong></div>
+                                <div class="kpi-score-row"><span>Professionalism:</span> <strong>${kpi.professionalism} / 20</strong></div>
+                                <div class="kpi-score-row"><span>Communication:</span> <strong>${kpi.communication} / 10</strong></div>
+                                <div class="kpi-score-row"><span>Student Engagement:</span> <strong>${kpi.engagement} / 10</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="final-score-box">
+                            <span>Final KPI Score:</span>
+                            <span class="final-score-value">${evaluatedStatusText}</span>
+                        </div>
+
+                        <div class="leave-record-box">
+                            <h5>Monthly Leave Record</h5>
+                            <div class="leave-record-display">
+                                <span>Month: <strong>${CURRENT_MONTH_STR}</strong></span>
+                                <span>Leave Days: <strong>${leaveDays}</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="card-action-row">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; flex: 1; font-size: 0.75rem;" onclick="openTeacherModal('UPDATE', '${t.id}')">
+                                <i data-lucide="edit" style="width:14px; height:14px;"></i> Edit Info
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; flex: 1; font-size: 0.75rem;" onclick="deleteTeacherRecord('${t.id}')">
+                                <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /* ==========================================================================
+           FORM MANAGEMENT HANDLERS
+           ========================================================================== */
+        function openTeacherModal(mode, teacherId = null) {
+            const overlay = document.getElementById('teacher-profile-modal');
+            document.getElementById('teacher-profile-form').reset();
+            document.getElementById('teacher-form-photo-base64').value = '';
+            document.getElementById('teacher-laptop-file-input').value = '';
+            document.getElementById('teacher-form-id').disabled = false;
+
+            const previewContainer = document.getElementById('form-image-preview-container');
+
+            if (mode === 'CREATE') {
+                document.getElementById('modal-form-title').innerHTML = `<i data-lucide="user-plus"></i> Add New Teacher Profile`;
+                document.getElementById('modal-submit-btn-text').innerText = 'Save Teacher Profile';
+                document.getElementById('teacher-form-mode').value = 'CREATE';
+                previewContainer.innerHTML = `<i data-lucide="user" style="color:var(--text-muted); width: 28px; height: 28px;"></i>`;
+            } else if (mode === 'UPDATE' && teacherId) {
+                document.getElementById('modal-form-title').innerHTML = `<i data-lucide="edit"></i> Update Teacher Profile`;
+                document.getElementById('modal-submit-btn-text').innerText = 'Save Changes';
+                document.getElementById('teacher-form-mode').value = 'UPDATE';
+                document.getElementById('teacher-form-id').disabled = true;
+
+                const target = SYSTEM_STATE_STORES.teachers.find(t => t.id === teacherId);
+                if (target) {
+                    document.getElementById('teacher-form-id').value = target.id;
+                    document.getElementById('teacher-form-name').value = target.name;
+                    document.getElementById('teacher-form-phone').value = target.phone;
+                    document.getElementById('teacher-form-email').value = target.email;
+                    document.getElementById('teacher-form-gender').value = target.gender;
+                    document.getElementById('teacher-form-emergency').value = target.emergency;
+                    document.getElementById('teacher-form-address').value = target.address;
+                    
+                    if (target.photo) {
+                        document.getElementById('teacher-form-photo-base64').value = target.photo;
+                        previewContainer.innerHTML = `<img src="${target.photo}" alt="Preview">`;
+                    } else {
+                        previewContainer.innerHTML = `<i data-lucide="user" style="color:var(--text-muted); width: 28px; height: 28px;"></i>`;
+                    }
+                }
+            }
+            overlay.classList.add('modal-active');
+            lucide.createIcons();
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacher-profile-modal').classList.remove('modal-active');
+        }
+
+        function handleTeacherFormSubmit(event) {
+            event.preventDefault();
+            const mode = document.getElementById('teacher-form-mode').value;
+            const id = document.getElementById('teacher-form-id').value.trim();
+            const name = document.getElementById('teacher-form-name').value.trim();
+            const phone = document.getElementById('teacher-form-phone').value.trim();
+            const email = document.getElementById('teacher-form-email').value.trim();
+            const gender = document.getElementById('teacher-form-gender').value;
+            const emergency = document.getElementById('teacher-form-emergency').value.trim();
+            const address = document.getElementById('teacher-form-address').value.trim();
+            const photo = document.getElementById('teacher-form-photo-base64').value;
+
+            if (mode === 'CREATE') {
+                if (SYSTEM_STATE_STORES.teachers.some(t => t.id.toLowerCase() === id.toLowerCase())) {
+                    alert("A teacher with this identical ID code already exists.");
+                    return;
+                }
+                SYSTEM_STATE_STORES.teachers.push({ id, name, phone, email, gender, emergency, address, photo });
+                triggerToastNotification(`Profile ${name} registered successfully.`);
+            } else {
+                const index = SYSTEM_STATE_STORES.teachers.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    SYSTEM_STATE_STORES.teachers[index] = { id, name, phone, email, gender, emergency, address, photo };
+                    triggerToastNotification(`Profile ${name} records updated.`);
+                }
+            }
+
+            commitActiveStateToLocalStorage();
+            closeTeacherModal();
+            refreshUIViews();
+        }
+
+        function deleteTeacherRecord(teacherId) {
+            if (confirm("Are you sure you want to permanently delete this teacher record?")) {
+                SYSTEM_STATE_STORES.teachers = SYSTEM_STATE_STORES.teachers.filter(t => t.id !== teacherId);
+                
+                Object.keys(SYSTEM_STATE_STORES.kpiEvaluations).forEach(key => {
+                    if (key.startsWith(`${teacherId}_`)) delete SYSTEM_STATE_STORES.kpiEvaluations[key];
+                });
+                Object.keys(SYSTEM_STATE_STORES.leaves).forEach(key => {
+                    if (key.startsWith(`${teacherId}_`)) delete SYSTEM_STATE_STORES.leaves[key];
+                });
+
+                commitActiveStateToLocalStorage();
+                triggerToastNotification("Teacher record removed successfully.");
+                refreshUIViews();
+            }
+        }
+
+        /* ==========================================================================
+           KPI FORM & AUTOMATED MATH
+           ========================================================================== */
+        function calculateFormTotalScore() {
+            const attendance = parseInt(document.getElementById('kpi-score-attendance').value) || 0;
+            const quality = parseInt(document.getElementById('kpi-score-quality').value) || 0;
+            const prep = parseInt(document.getElementById('kpi-score-prep').value) || 0;
+            const professionalism = parseInt(document.getElementById('kpi-score-professionalism').value) || 0;
+            const communication = parseInt(document.getElementById('kpi-score-communication').value) || 0;
+            const engagement = parseInt(document.getElementById('kpi-score-engagement').value) || 0;
+
+            const total = attendance + quality + prep + professionalism + communication + engagement;
+            document.getElementById('kpi-form-calculated-total').innerText = `${total} / 100`;
+            return total;
+        }
+
+        function loadExistingKPIData() {
+            const teacherId = document.getElementById('kpi-form-teacher-id').value;
+            const month = document.getElementById('kpi-form-month').value;
+            if (!teacherId || !month) return;
+
+            const kpiKey = `${teacherId}_${month}`;
+            const existing = SYSTEM_STATE_STORES.kpiEvaluations[kpiKey];
+
+            if (existing) {
+                document.getElementById('kpi-score-attendance').value = existing.attendance;
+                document.getElementById('kpi-score-quality').value = existing.quality;
+                document.getElementById('kpi-score-prep').value = existing.prep;
+                document.getElementById('kpi-score-professionalism').value = existing.professionalism;
+                document.getElementById('kpi-score-communication').value = existing.communication;
+                document.getElementById('kpi-score-engagement').value = existing.engagement;
+            } else {
+                document.getElementById('kpi-score-attendance').value = '';
+                document.getElementById('kpi-score-quality').value = '';
+                document.getElementById('kpi-score-prep').value = '';
+                document.getElementById('kpi-score-professionalism').value = '';
+                document.getElementById('kpi-score-communication').value = '';
+                document.getElementById('kpi-score-engagement').value = '';
+            }
+            calculateFormTotalScore();
+        }
+
+        function saveTeacherKPI(event) {
+            event.preventDefault();
+            const teacherId = document.getElementById('kpi-form-teacher-id').value;
+            const month = document.getElementById('kpi-form-month').value;
+            
+            if (!teacherId) {
+                alert("Please add a teacher profile first before entering scores.");
+                return;
+            }
+
+            const attendance = parseInt(document.getElementById('kpi-score-attendance').value) || 0;
+            const quality = parseInt(document.getElementById('kpi-score-quality').value) || 0;
+            const prep = parseInt(document.getElementById('kpi-score-prep').value) || 0;
+            const professionalism = parseInt(document.getElementById('kpi-score-professionalism').value) || 0;
+            const communication = parseInt(document.getElementById('kpi-score-communication').value) || 0;
+            const engagement = parseInt(document.getElementById('kpi-score-engagement').value) || 0;
+            const finalScore = calculateFormTotalScore();
+
+            const kpiKey = `${teacherId}_${month}`;
+            SYSTEM_STATE_STORES.kpiEvaluations[kpiKey] = {
+                attendance, quality, prep, professionalism, communication, engagement, finalScore
+            };
+
+            commitActiveStateToLocalStorage();
+            triggerToastNotification("Monthly KPI evaluation scorecard stored.");
+            refreshUIViews();
+        }
+
+        /* ==========================================================================
+           LEAVE RECORD HANDLERS
+           ========================================================================== */
+        function loadExistingLeaveData() {
+            const teacherId = document.getElementById('leave-form-teacher-id').value;
+            const month = document.getElementById('leave-form-month').value;
+            if (!teacherId || !month) return;
+
+            const leaveKey = `${teacherId}_${month}`;
+            document.getElementById('leave-form-days').value = SYSTEM_STATE_STORES.leaves[leaveKey] || '';
+        }
+
+        function saveTeacherLeave(event) {
+            event.preventDefault();
+            const teacherId = document.getElementById('leave-form-teacher-id').value;
+            const month = document.getElementById('leave-form-month').value;
+            const leaveDays = parseInt(document.getElementById('leave-form-days').value) || 0;
+
+            if (!teacherId) {
+                alert("Please create a teacher profile record first.");
+                return;
+            }
+
+            const leaveKey = `${teacherId}_${month}`;
+            SYSTEM_STATE_STORES.leaves[leaveKey] = leaveDays;
+
+            commitActiveStateToLocalStorage();
+            triggerToastNotification("Leave tracking info updated successfully.");
+            refreshUIViews();
+        }
+    </script>
+</body>
+</html>
